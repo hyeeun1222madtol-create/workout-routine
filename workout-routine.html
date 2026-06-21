@@ -1,0 +1,1181 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PT 루틴 메이커</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+* { margin:0; padding:0; box-sizing:border-box; }
+:root {
+  --black:#0a0a0a; --g9:#111; --g8:#1c1c1c; --g7:#2a2a2a;
+  --g5:#666; --g4:#999; --g3:#c0c0c0; --g2:#ddd; --g1:#eee; --g0:#f6f6f6;
+  --white:#fff; --red:#c0392b; --accent:#1a1a1a;
+}
+html { scroll-behavior:smooth; }
+body { font-family:'Inter',-apple-system,BlinkMacSystemFont,'Malgun Gothic',sans-serif;
+  background:var(--white); color:var(--black); min-height:100vh; }
+
+/* HEADER */
+header {
+  border-bottom:1px solid var(--g1); padding:0 28px; height:56px;
+  display:flex; align-items:center; justify-content:space-between;
+  position:fixed; top:0; left:0; right:0; background:var(--white); z-index:300;
+}
+.logo { font-size:14px; font-weight:900; letter-spacing:-.3px; }
+.logo-badge { background:var(--black); color:var(--white);
+  padding:2px 8px; border-radius:3px; margin-right:6px; font-size:11px; }
+.hd-sub { font-size:11px; color:var(--g4); font-weight:600;
+  text-transform:uppercase; letter-spacing:.08em; }
+
+/* SCREENS */
+.screen { display:none; padding-top:56px; }
+.screen.active { display:block; }
+
+/* ════════════════════════════
+   SCREEN 1 — PROFILE
+════════════════════════════ */
+#s-profile {
+  display:flex; flex-direction:column; min-height:100vh;
+  padding-top:56px;
+}
+.profile-split {
+  display:grid; grid-template-columns:1fr 1fr; min-height:calc(100vh - 56px);
+}
+
+/* LEFT: visual */
+.profile-visual {
+  background:var(--black); position:relative; overflow:hidden;
+  display:flex; flex-direction:column; justify-content:flex-end;
+  padding:48px 40px;
+  min-height:500px;
+}
+.profile-visual-bg {
+  position:absolute; inset:0;
+  background: linear-gradient(160deg, #1a1a1a 0%, #0a0a0a 100%);
+}
+/* SVG figure */
+.figure-wrap {
+  position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+}
+.body-figure {
+  width:200px; opacity:.18;
+}
+.visual-text { position:relative; z-index:2; }
+.visual-tag {
+  font-size:10px; font-weight:700; letter-spacing:.16em; text-transform:uppercase;
+  color:var(--g3); margin-bottom:16px;
+}
+.visual-h {
+  font-size:clamp(28px,3.5vw,44px); font-weight:900; color:var(--white);
+  line-height:1.08; letter-spacing:-1.5px;
+}
+.visual-sub {
+  font-size:13px; color:var(--g4); margin-top:12px; line-height:1.6; max-width:280px;
+}
+
+/* RIGHT: form */
+.profile-form-wrap {
+  display:flex; align-items:center; justify-content:center;
+  padding:48px 48px;
+  background:var(--white);
+}
+.profile-form { width:100%; max-width:380px; }
+.form-title { font-size:22px; font-weight:900; letter-spacing:-.8px; margin-bottom:6px; }
+.form-sub { font-size:13px; color:var(--g5); margin-bottom:32px; line-height:1.5; }
+
+.field { margin-bottom:20px; }
+.field label {
+  display:block; font-size:11px; font-weight:700; text-transform:uppercase;
+  letter-spacing:.08em; color:var(--g5); margin-bottom:7px;
+}
+.field input {
+  width:100%; padding:13px 16px; border:1.5px solid var(--g2);
+  border-radius:8px; font-size:15px; font-weight:600; color:var(--black);
+  outline:none; transition:border-color .2s; background:var(--white);
+  font-family:inherit;
+}
+.field input:focus { border-color:var(--black); }
+.field input::placeholder { color:var(--g3); font-weight:400; }
+
+.gender-row { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.gender-btn {
+  padding:13px; border:1.5px solid var(--g2); border-radius:8px;
+  background:var(--white); font-size:14px; font-weight:700; cursor:pointer;
+  transition:all .18s; color:var(--g5); font-family:inherit;
+}
+.gender-btn:hover { border-color:var(--black); color:var(--black); }
+.gender-btn.sel { background:var(--black); border-color:var(--black); color:var(--white); }
+
+.inline-fields { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+
+.btn-next {
+  width:100%; padding:16px; background:var(--black); color:var(--white);
+  border:none; border-radius:8px; font-size:15px; font-weight:800;
+  cursor:pointer; transition:opacity .15s; margin-top:8px; font-family:inherit;
+  letter-spacing:-.2px;
+}
+.btn-next:hover { opacity:.82; }
+.form-err {
+  background:#fef2f2; border-left:3px solid var(--red); padding:10px 14px;
+  border-radius:0 6px 6px 0; font-size:12px; color:var(--red); font-weight:600;
+  margin-bottom:16px; display:none;
+}
+
+/* ════════════════════════════
+   SCREEN 2 — CAUTION (BMI warn)
+════════════════════════════ */
+#s-caution {
+  min-height:100vh; display:flex; align-items:center; justify-content:center;
+  background:var(--g0); padding:40px 20px;
+}
+.caution-card {
+  background:var(--white); border-radius:16px; max-width:520px; width:100%;
+  padding:48px 40px; border-top:4px solid var(--black);
+  box-shadow:0 8px 40px rgba(0,0,0,.08);
+}
+.caution-label {
+  font-size:10px; font-weight:700; letter-spacing:.14em; text-transform:uppercase;
+  color:var(--g4); margin-bottom:12px;
+}
+.caution-title { font-size:28px; font-weight:900; letter-spacing:-1px; margin-bottom:16px; line-height:1.1; }
+.caution-body { font-size:14px; color:var(--g5); line-height:1.75; margin-bottom:24px; }
+.caution-body strong { color:var(--black); font-weight:700; }
+.caution-stat-row { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-bottom:28px; }
+.cstat { background:var(--g0); border-radius:8px; padding:16px; text-align:center; }
+.cstat-num { font-size:22px; font-weight:900; letter-spacing:-.5px; }
+.cstat-label { font-size:11px; color:var(--g4); font-weight:600; margin-top:3px; }
+.caution-note {
+  border:1.5px solid var(--g2); border-radius:8px; padding:14px 16px;
+  font-size:13px; color:var(--g7); line-height:1.6; margin-bottom:28px;
+}
+.caution-note strong { color:var(--black); }
+.btn-caution-ok {
+  width:100%; padding:16px; background:var(--black); color:var(--white);
+  border:none; border-radius:8px; font-size:15px; font-weight:800;
+  cursor:pointer; font-family:inherit; transition:opacity .15s;
+}
+.btn-caution-ok:hover { opacity:.82; }
+
+/* ════════════════════════════
+   SCREEN 3 — GOAL
+════════════════════════════ */
+#s-goal {
+  min-height:100vh; display:flex; align-items:center; justify-content:center;
+  background:var(--white); padding:40px 20px;
+}
+.goal-wrap { max-width:680px; width:100%; }
+.goal-eyebrow { font-size:10px; font-weight:700; letter-spacing:.14em;
+  text-transform:uppercase; color:var(--g4); margin-bottom:10px; }
+.goal-title { font-size:clamp(26px,5vw,42px); font-weight:900; letter-spacing:-1.5px;
+  margin-bottom:8px; line-height:1.1; }
+.goal-sub { font-size:14px; color:var(--g5); margin-bottom:36px; line-height:1.6; }
+.goal-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+.goal-card {
+  border:1.5px solid var(--g2); border-radius:12px; padding:28px 24px;
+  cursor:pointer; transition:all .2s; background:var(--white);
+}
+.goal-card:hover { border-color:var(--black); background:var(--g0); }
+.goal-card.sel { background:var(--black); border-color:var(--black); color:var(--white); }
+.gc-tag {
+  font-size:10px; font-weight:700; letter-spacing:.1em; text-transform:uppercase;
+  color:var(--g4); margin-bottom:14px;
+}
+.goal-card.sel .gc-tag { color:var(--g3); }
+.gc-title { font-size:20px; font-weight:900; letter-spacing:-.5px; margin-bottom:8px; }
+.gc-desc { font-size:13px; color:var(--g5); line-height:1.6; }
+.goal-card.sel .gc-desc { color:var(--g3); }
+.gc-pills { display:flex; flex-wrap:wrap; gap:6px; margin-top:14px; }
+.gc-pill {
+  font-size:11px; font-weight:600; padding:4px 10px; border-radius:99px;
+  border:1.5px solid var(--g2); color:var(--g5);
+}
+.goal-card.sel .gc-pill { border-color:rgba(255,255,255,.25); color:rgba(255,255,255,.7); }
+
+/* ════════════════════════════
+   SCREEN 4 — SETUP (part/time/intensity)
+════════════════════════════ */
+#s-setup { max-width:800px; margin:0 auto; padding:56px 24px 80px; }
+
+.setup-greeting {
+  margin-bottom:44px;
+}
+.setup-name {
+  font-size:clamp(26px,5vw,44px); font-weight:900; letter-spacing:-1.5px;
+  line-height:1.1; margin-bottom:8px;
+}
+.setup-desc { font-size:14px; color:var(--g5); line-height:1.6; max-width:440px; }
+.goal-badge {
+  display:inline-block; border:1.5px solid var(--black); border-radius:4px;
+  font-size:11px; font-weight:800; letter-spacing:.06em; padding:3px 10px;
+  text-transform:uppercase; margin-bottom:14px;
+}
+
+.sec-title {
+  font-size:11px; font-weight:700; letter-spacing:.1em; text-transform:uppercase;
+  color:var(--g4); padding-bottom:10px; border-bottom:1px solid var(--g1);
+  margin-bottom:16px;
+}
+.step-block { margin-bottom:40px; }
+
+/* PART CARDS */
+.part-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+.part-card {
+  border:1.5px solid var(--g2); border-radius:10px; padding:18px 16px;
+  cursor:pointer; transition:all .18s; position:relative; user-select:none;
+}
+.part-card:hover { border-color:var(--black); background:var(--g0); }
+.part-card.sel { background:var(--black); border-color:var(--black); color:var(--white); }
+.pc-name { font-size:14px; font-weight:800; display:block; margin-bottom:4px; }
+.pc-count { font-size:11px; color:var(--g4); font-weight:500; }
+.part-card.sel .pc-count { color:var(--g3); }
+.pc-check {
+  position:absolute; top:10px; right:12px; width:18px; height:18px;
+  border-radius:50%; background:var(--white); color:var(--black);
+  font-size:10px; font-weight:800; display:flex; align-items:center;
+  justify-content:center; opacity:0; transition:opacity .15s;
+}
+.part-card.sel .pc-check { opacity:1; }
+
+/* TIME */
+.time-row { display:flex; align-items:flex-start; gap:28px; flex-wrap:wrap; }
+.time-spinner {
+  display:flex; align-items:center; border:1.5px solid var(--g2); border-radius:10px; overflow:hidden;
+}
+.spin-btn {
+  width:50px; height:54px; border:none; background:none; font-size:22px; font-weight:300;
+  cursor:pointer; transition:background .15s; touch-action:none; color:var(--black);
+  display:flex; align-items:center; justify-content:center;
+}
+.spin-btn:hover { background:var(--g0); }
+.spin-btn:active { background:var(--g1); }
+.time-center {
+  display:flex; flex-direction:column; align-items:center; padding:0 22px;
+  border-left:1.5px solid var(--g2); border-right:1.5px solid var(--g2); min-width:110px;
+}
+.time-num { font-size:32px; font-weight:900; letter-spacing:-2px; line-height:1; }
+.time-unit-label { font-size:10px; font-weight:700; color:var(--g4);
+  text-transform:uppercase; margin-top:2px; letter-spacing:.06em; }
+.drag-wrap { flex:1; min-width:200px; padding-top:4px; }
+.drag-track {
+  height:4px; background:var(--g2); border-radius:99px; position:relative;
+  cursor:pointer; touch-action:none; margin:16px 0 8px;
+}
+.drag-fill { height:100%; background:var(--black); border-radius:99px; pointer-events:none; }
+.drag-knob {
+  position:absolute; top:50%; transform:translate(-50%,-50%); width:18px; height:18px;
+  background:var(--black); border-radius:50%; cursor:grab;
+  border:3px solid var(--white); box-shadow:0 0 0 1.5px var(--black); touch-action:none;
+}
+.drag-knob:active { cursor:grabbing; }
+.drag-ends { display:flex; justify-content:space-between;
+  font-size:11px; color:var(--g4); font-weight:600; }
+.drag-hint { font-size:11px; color:var(--g4); margin-top:6px; }
+
+/* INTENSITY */
+.int-row { display:flex; gap:10px; }
+.int-btn {
+  flex:1; padding:15px 8px; border:1.5px solid var(--g2); border-radius:10px;
+  background:var(--white); cursor:pointer; transition:all .18s; text-align:center; font-family:inherit;
+}
+.int-btn:hover { border-color:var(--black); }
+.int-btn.sel { background:var(--black); border-color:var(--black); color:var(--white); }
+.int-name { font-size:14px; font-weight:800; display:block; }
+.int-desc { font-size:11px; color:var(--g4); margin-top:4px; display:block; line-height:1.4; }
+.int-btn.sel .int-desc { color:var(--g3); }
+
+.btn-build {
+  width:100%; padding:17px; background:var(--black); color:var(--white);
+  border:none; border-radius:8px; font-size:15px; font-weight:800; cursor:pointer;
+  font-family:inherit; transition:opacity .15s,transform .1s; letter-spacing:-.2px;
+  display:flex; align-items:center; justify-content:center; gap:8px;
+}
+.btn-build:hover { opacity:.82; }
+.btn-build:active { transform:scale(.99); }
+.btn-build:disabled { opacity:.28; cursor:not-allowed; }
+
+/* ════════════════════════════
+   SCREEN 5 — ROUTINE
+════════════════════════════ */
+#s-routine { max-width:700px; margin:0 auto; padding:56px 24px 80px; }
+
+.rt-top {
+  display:flex; align-items:flex-start; justify-content:space-between;
+  margin-bottom:24px; gap:16px; flex-wrap:wrap;
+}
+.rt-title { font-size:28px; font-weight:900; letter-spacing:-1px; line-height:1.1; }
+.rt-tags { display:flex; gap:6px; flex-wrap:wrap; margin-top:8px; }
+.rt-tag { font-size:11px; font-weight:700; padding:4px 10px; border-radius:99px;
+  background:var(--g1); color:var(--g7); }
+.btn-back {
+  padding:10px 16px; border:1.5px solid var(--g2); border-radius:8px;
+  background:var(--white); font-size:13px; font-weight:700; cursor:pointer;
+  color:var(--g5); transition:all .15s; white-space:nowrap; font-family:inherit;
+}
+.btn-back:hover { border-color:var(--black); color:var(--black); }
+
+.pt-msg {
+  background:var(--g0); border-left:3px solid var(--black); padding:14px 18px;
+  border-radius:0 8px 8px 0; font-size:14px; line-height:1.7;
+  color:var(--g7); margin-bottom:28px;
+}
+.pt-msg strong { color:var(--black); }
+
+/* PROGRESS */
+.prog-wrap { margin-bottom:32px; }
+.prog-header { display:flex; justify-content:space-between; margin-bottom:8px; }
+.prog-header span { font-size:12px; font-weight:600; color:var(--g5); }
+.prog-header strong { font-size:13px; font-weight:800; }
+.prog-track { height:5px; background:var(--g1); border-radius:99px; overflow:hidden; }
+.prog-fill { height:100%; background:var(--black); border-radius:99px; transition:width .4s; }
+
+/* PHASE */
+.phase-block { margin-bottom:28px; }
+.phase-title {
+  font-size:11px; font-weight:700; letter-spacing:.1em; text-transform:uppercase;
+  color:var(--g4); padding-bottom:10px; border-bottom:1px solid var(--g1); margin-bottom:4px;
+}
+
+/* EX CARD */
+.ex-card {
+  display:flex; align-items:flex-start; gap:14px; padding:16px 2px;
+  border-bottom:1px solid var(--g1); animation:fadeUp .25s ease both;
+  transition:opacity .2s;
+}
+.ex-card.done { opacity:.35; }
+@keyframes fadeUp {
+  from { opacity:0; transform:translateY(6px); }
+  to   { opacity:1; transform:translateY(0); }
+}
+.ex-check-btn {
+  width:26px; height:26px; border-radius:50%; border:2px solid var(--g2);
+  background:none; cursor:pointer; flex-shrink:0; display:flex;
+  align-items:center; justify-content:center; font-size:12px;
+  color:transparent; transition:all .2s; margin-top:2px;
+}
+.ex-check-btn:hover { border-color:var(--black); }
+.ex-card.done .ex-check-btn { background:var(--black); border-color:var(--black); color:var(--white); }
+
+.ex-body { flex:1; }
+.ex-name-row { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.ex-name { font-size:16px; font-weight:800; letter-spacing:-.3px; }
+.ex-info-btn {
+  width:18px; height:18px; border-radius:50%; border:1.5px solid var(--g2);
+  background:none; cursor:pointer; font-size:10px; font-weight:700; color:var(--g4);
+  display:flex; align-items:center; justify-content:center; transition:all .15s; flex-shrink:0;
+}
+.ex-info-btn:hover { border-color:var(--black); color:var(--black); }
+.ex-sub { font-size:12px; color:var(--g4); margin-top:3px; line-height:1.5; }
+
+/* CARDIO SUB TABLE */
+.cardio-table {
+  margin-top:10px; border:1.5px solid var(--g2); border-radius:8px; overflow:hidden;
+  font-size:12px;
+}
+.ct-row { display:flex; border-bottom:1px solid var(--g1); }
+.ct-row:last-child { border-bottom:none; }
+.ct-label { width:90px; padding:9px 12px; font-weight:700; color:var(--g5);
+  background:var(--g0); flex-shrink:0; border-right:1px solid var(--g1); }
+.ct-val { padding:9px 14px; color:var(--black); font-weight:600; line-height:1.5; }
+
+.ex-spec {
+  font-size:12px; font-weight:800; padding:6px 13px; border-radius:99px;
+  background:var(--g1); white-space:nowrap; letter-spacing:-.2px; flex-shrink:0; margin-top:2px;
+}
+.ex-card.done .ex-spec { background:transparent; color:var(--g3); }
+
+.rest-row {
+  display:flex; align-items:center; gap:8px; padding:8px 2px;
+  color:var(--g3); font-size:11px; font-weight:700;
+}
+.rest-line { flex:1; border-top:1px dashed var(--g2); }
+
+/* TIMELINE */
+.timeline-box {
+  margin-top:28px; background:var(--g0); border:1px solid var(--g1);
+  border-radius:10px; padding:18px;
+}
+.tl-title { font-size:11px; font-weight:700; color:var(--g4);
+  text-transform:uppercase; letter-spacing:.08em; margin-bottom:12px; }
+.tl-track { display:flex; height:24px; border-radius:5px; overflow:hidden; gap:2px; }
+.tl-seg {
+  display:flex; align-items:center; justify-content:center;
+  font-size:10px; font-weight:700; color:var(--white);
+  border-radius:4px; min-width:16px; overflow:hidden;
+}
+.tl-wu  { background:#555; }
+.tl-wk  { background:#000; }
+.tl-cd  { background:#444; }
+.tl-cardio { background:#333; }
+.tl-legend { display:flex; gap:14px; margin-top:10px; flex-wrap:wrap; }
+.tl-li { display:flex; align-items:center; gap:5px; font-size:11px; color:var(--g5); font-weight:500; }
+.tl-dot { width:10px; height:10px; border-radius:2px; }
+
+/* POPUP */
+.popup-overlay {
+  position:fixed; inset:0; background:rgba(0,0,0,.55); z-index:900;
+  display:flex; align-items:center; justify-content:center; padding:20px;
+  opacity:0; pointer-events:none; transition:opacity .2s;
+}
+.popup-overlay.open { opacity:1; pointer-events:all; }
+.popup-card {
+  background:var(--white); border-radius:14px; width:100%; max-width:460px;
+  padding:28px; position:relative; transform:translateY(10px);
+  transition:transform .2s; max-height:88vh; overflow-y:auto;
+}
+.popup-overlay.open .popup-card { transform:translateY(0); }
+.popup-close {
+  position:absolute; top:14px; right:14px; width:30px; height:30px;
+  border-radius:50%; border:1.5px solid var(--g2); background:none; cursor:pointer;
+  font-size:15px; color:var(--g5); display:flex; align-items:center; justify-content:center;
+  transition:all .15s;
+}
+.popup-close:hover { border-color:var(--black); color:var(--black); }
+.popup-ex-name { font-size:22px; font-weight:900; letter-spacing:-.8px; margin-bottom:3px; }
+.popup-target { font-size:11px; font-weight:700; text-transform:uppercase;
+  letter-spacing:.08em; color:var(--g4); margin-bottom:18px; }
+.popup-steps-title { font-size:11px; font-weight:700; text-transform:uppercase;
+  letter-spacing:.08em; color:var(--g4); margin-bottom:10px; }
+.popup-steps { list-style:none; display:flex; flex-direction:column; gap:9px; margin-bottom:16px; }
+.popup-steps li { display:flex; gap:10px; font-size:13px; line-height:1.6; color:var(--g7); }
+.step-num {
+  width:20px; height:20px; border-radius:50%; background:var(--black); color:var(--white);
+  font-size:10px; font-weight:800; display:flex; align-items:center; justify-content:center;
+  flex-shrink:0; margin-top:2px;
+}
+.popup-tip { background:var(--g0); border-radius:8px; padding:12px 14px;
+  font-size:12px; color:var(--g5); line-height:1.6; }
+.popup-tip strong { color:var(--black); }
+
+/* RESPONSIVE */
+@media(max-width:700px){
+  .profile-split { grid-template-columns:1fr; }
+  .profile-visual { min-height:280px; padding:32px 24px; }
+  .profile-form-wrap { padding:32px 24px; }
+  .goal-grid { grid-template-columns:1fr; }
+  .part-grid { grid-template-columns:repeat(2,1fr); }
+  .int-desc { display:none; }
+}
+@media(max-width:400px){
+  .caution-stat-row { grid-template-columns:1fr; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo"><span class="logo-badge">PT</span> 루틴 메이커</div>
+  <div class="hd-sub">Personal Trainer</div>
+</header>
+
+<!-- ════ SCREEN 1: PROFILE ════ -->
+<div id="s-profile" class="screen active">
+  <div class="profile-split">
+
+    <!-- Visual Left -->
+    <div class="profile-visual">
+      <div class="profile-visual-bg"></div>
+      <!-- SVG Body Figure -->
+      <div class="figure-wrap">
+        <svg class="body-figure" viewBox="0 0 120 300" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Head -->
+          <circle cx="60" cy="28" r="22" fill="white"/>
+          <!-- Neck -->
+          <rect x="52" y="48" width="16" height="14" rx="4" fill="white"/>
+          <!-- Torso -->
+          <path d="M28 62 Q20 80 22 130 L98 130 Q100 80 92 62 Q76 56 60 56 Q44 56 28 62Z" fill="white"/>
+          <!-- Abs lines -->
+          <line x1="60" y1="75" x2="60" y2="128" stroke="#0a0a0a" stroke-width="1.5" opacity=".3"/>
+          <line x1="38" y1="90" x2="82" y2="90" stroke="#0a0a0a" stroke-width="1.2" opacity=".3"/>
+          <line x1="36" y1="108" x2="84" y2="108" stroke="#0a0a0a" stroke-width="1.2" opacity=".3"/>
+          <!-- Left Arm -->
+          <path d="M28 62 Q10 75 8 115 Q12 120 18 118 Q22 90 34 78Z" fill="white"/>
+          <!-- Right Arm -->
+          <path d="M92 62 Q110 75 112 115 Q108 120 102 118 Q98 90 86 78Z" fill="white"/>
+          <!-- Left Forearm -->
+          <path d="M8 115 Q4 145 8 160 Q14 162 18 158 Q16 140 18 118Z" fill="white"/>
+          <!-- Right Forearm -->
+          <path d="M112 115 Q116 145 112 160 Q106 162 102 158 Q104 140 102 118Z" fill="white"/>
+          <!-- Left Upper Leg -->
+          <path d="M40 128 Q32 160 34 195 Q42 198 48 195 Q50 165 52 130Z" fill="white"/>
+          <!-- Right Upper Leg -->
+          <path d="M80 128 Q88 160 86 195 Q78 198 72 195 Q70 165 68 130Z" fill="white"/>
+          <!-- Left Lower Leg -->
+          <path d="M34 195 Q30 230 32 262 Q38 265 44 262 Q44 228 48 195Z" fill="white"/>
+          <!-- Right Lower Leg -->
+          <path d="M86 195 Q90 230 88 262 Q82 265 76 262 Q76 228 72 195Z" fill="white"/>
+          <!-- Left Foot -->
+          <ellipse cx="38" cy="268" rx="12" ry="7" fill="white"/>
+          <!-- Right Foot -->
+          <ellipse cx="82" cy="268" rx="12" ry="7" fill="white"/>
+        </svg>
+      </div>
+      <div class="visual-text">
+        <div class="visual-tag">Personal Training System</div>
+        <div class="visual-h">당신만을 위한<br>맞춤 루틴</div>
+        <div class="visual-sub">신체 정보를 입력하면 체형과 목표에 맞는 운동 루틴을 설계해 드립니다.</div>
+      </div>
+    </div>
+
+    <!-- Form Right -->
+    <div class="profile-form-wrap">
+      <div class="profile-form">
+        <div class="form-title">신체 정보 입력</div>
+        <div class="form-sub">정확한 정보를 입력할수록 더 적합한 루틴을 드릴 수 있어요.</div>
+
+        <div id="form-err" class="form-err"></div>
+
+        <div class="field">
+          <label>이름</label>
+          <input type="text" id="f-name" placeholder="홍길동" />
+        </div>
+        <div class="field">
+          <label>성별</label>
+          <div class="gender-row">
+            <button class="gender-btn" data-g="여성" onclick="setGender(this)">여성</button>
+            <button class="gender-btn" data-g="남성" onclick="setGender(this)">남성</button>
+          </div>
+        </div>
+        <div class="inline-fields">
+          <div class="field">
+            <label>나이</label>
+            <input type="number" id="f-age" placeholder="25" min="10" max="99" />
+          </div>
+          <div class="field">
+            <label>키 (cm)</label>
+            <input type="number" id="f-height" placeholder="168" min="100" max="230" />
+          </div>
+        </div>
+        <div class="field">
+          <label>체중 (kg)</label>
+          <input type="number" id="f-weight" placeholder="60" min="20" max="300" />
+        </div>
+
+        <button class="btn-next" onclick="submitProfile()">다음으로</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════ SCREEN 2: CAUTION ════ -->
+<div id="s-caution" class="screen">
+  <div class="caution-card">
+    <div class="caution-label">신체 분석 결과</div>
+    <div class="caution-title" id="c-title">격한 운동은<br>아직 이르다</div>
+    <div class="caution-body" id="c-body"></div>
+    <div class="caution-stat-row" id="c-stats"></div>
+    <div class="caution-note" id="c-note"></div>
+    <button class="btn-caution-ok" onclick="proceedFromCaution()">이해했어요, 계속하기</button>
+  </div>
+</div>
+
+<!-- ════ SCREEN 3: GOAL ════ -->
+<div id="s-goal" class="screen">
+  <div class="goal-wrap">
+    <div class="goal-eyebrow">목표 설정</div>
+    <div class="goal-title" id="g-title">어떤 목표로<br>운동할 건가요?</div>
+    <div class="goal-sub" id="g-sub"></div>
+    <div class="goal-grid">
+      <div class="goal-card" onclick="setGoal('strength', this)">
+        <div class="gc-tag">근력 강화</div>
+        <div class="gc-title">근육을<br>키우고 싶어요</div>
+        <div class="gc-desc">근력 운동 위주 + 고강도 인터벌 유산소로 근육량을 늘리고 기초대사량을 높여요.</div>
+        <div class="gc-pills">
+          <span class="gc-pill">고중량 추천</span>
+          <span class="gc-pill">고단백 식단</span>
+          <span class="gc-pill">경사 런닝</span>
+        </div>
+      </div>
+      <div class="goal-card" onclick="setGoal('diet', this)">
+        <div class="gc-tag">체중 감량</div>
+        <div class="gc-title">체중을<br>줄이고 싶어요</div>
+        <div class="gc-desc">유산소 중심 + 근력 보조로 칼로리를 소모하고 체지방을 줄여요.</div>
+        <div class="gc-pills">
+          <span class="gc-pill">유산소 집중</span>
+          <span class="gc-pill">인터벌 트레이닝</span>
+          <span class="gc-pill">저강도 장시간</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════ SCREEN 4: SETUP ════ -->
+<div id="s-setup" class="screen">
+  <div class="goal-badge" id="setup-goal-badge">근력 강화</div>
+  <div class="setup-greeting">
+    <div class="setup-name" id="setup-name">안녕하세요!</div>
+    <div class="setup-desc" id="setup-desc"></div>
+  </div>
+
+  <!-- PART SELECT -->
+  <div class="step-block">
+    <div class="sec-title">운동 부위 선택</div>
+    <div class="part-grid">
+      <div class="part-card" data-part="복근" onclick="togglePart(this)">
+        <span class="pc-name">복근</span>
+        <span class="pc-count">6가지 운동</span>
+        <div class="pc-check">✓</div>
+      </div>
+      <div class="part-card" data-part="하체" onclick="togglePart(this)">
+        <span class="pc-name">하체 · 다리</span>
+        <span class="pc-count">6가지 운동</span>
+        <div class="pc-check">✓</div>
+      </div>
+      <div class="part-card" data-part="상체" onclick="togglePart(this)">
+        <span class="pc-name">팔 · 상체</span>
+        <span class="pc-count">2가지 운동</span>
+        <div class="pc-check">✓</div>
+      </div>
+      <div class="part-card" data-part="유산소" onclick="togglePart(this)">
+        <span class="pc-name">유산소</span>
+        <span class="pc-count">5가지 기구</span>
+        <div class="pc-check">✓</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TIME -->
+  <div class="step-block">
+    <div class="sec-title">운동 시간</div>
+    <div class="time-row">
+      <div class="time-spinner">
+        <button class="spin-btn"
+          onmousedown="holdStart(-1)" onmouseup="holdStop()" onmouseleave="holdStop()"
+          ontouchstart="holdStart(-1)" ontouchend="holdStop()">−</button>
+        <div class="time-center">
+          <div class="time-num" id="tval">30</div>
+          <div class="time-unit-label">분</div>
+        </div>
+        <button class="spin-btn"
+          onmousedown="holdStart(1)" onmouseup="holdStop()" onmouseleave="holdStop()"
+          ontouchstart="holdStart(1)" ontouchend="holdStop()">+</button>
+      </div>
+      <div class="drag-wrap">
+        <div class="drag-ends"><span>5분</span><span>90분</span></div>
+        <div class="drag-track" id="dtrack">
+          <div class="drag-fill" id="dfill"></div>
+          <div class="drag-knob" id="dknob"></div>
+        </div>
+        <div class="drag-hint">꾹 누르거나 드래그해서 조절하세요</div>
+      </div>
+    </div>
+    <div id="time-warn" style="font-size:12px;color:var(--red);font-weight:600;margin-top:10px;display:none;">
+      현재 체형 분석 기준으로 30분 이하를 권장합니다.
+    </div>
+  </div>
+
+  <!-- INTENSITY -->
+  <div class="step-block">
+    <div class="sec-title">운동 강도</div>
+    <div class="int-row">
+      <button class="int-btn" data-v="가볍게" onclick="setIntensity(this)">
+        <span class="int-name">가볍게</span>
+        <span class="int-desc">낮은 반복, 긴 휴식</span>
+      </button>
+      <button class="int-btn sel" data-v="보통" onclick="setIntensity(this)">
+        <span class="int-name">보통</span>
+        <span class="int-desc">균형 잡힌 세트</span>
+      </button>
+      <button class="int-btn" data-v="강하게" onclick="setIntensity(this)">
+        <span class="int-name">강하게</span>
+        <span class="int-desc">고반복, 짧은 휴식</span>
+      </button>
+    </div>
+  </div>
+
+  <button class="btn-build" id="bbuild" onclick="buildRoutine()" disabled>
+    루틴 생성하기  →
+  </button>
+</div>
+
+<!-- ════ SCREEN 5: ROUTINE ════ -->
+<div id="s-routine" class="screen">
+  <div class="rt-top">
+    <div>
+      <div class="rt-title" id="rt-title">오늘의 루틴</div>
+      <div class="rt-tags" id="rt-tags"></div>
+    </div>
+    <button class="btn-back" onclick="goBack()">← 다시 설정</button>
+  </div>
+  <div class="pt-msg" id="rt-msg"></div>
+  <div class="prog-wrap">
+    <div class="prog-header">
+      <span>진행률</span>
+      <strong id="prog-txt">0 / 0</strong>
+    </div>
+    <div class="prog-track"><div class="prog-fill" id="prog-fill" style="width:0%"></div></div>
+  </div>
+  <div id="routine-body"></div>
+  <div class="timeline-box">
+    <div class="tl-title">시간 배분</div>
+    <div class="tl-track" id="tl-track"></div>
+    <div class="tl-legend" id="tl-legend"></div>
+  </div>
+</div>
+
+<!-- POPUP -->
+<div class="popup-overlay" id="popup" onclick="closePopup(event)">
+  <div class="popup-card">
+    <button class="popup-close" onclick="closePopup()">✕</button>
+    <div class="popup-ex-name" id="p-name"></div>
+    <div class="popup-target" id="p-target"></div>
+    <div class="popup-steps-title">동작 방법</div>
+    <ul class="popup-steps" id="p-steps"></ul>
+    <div class="popup-tip" id="p-tip"></div>
+  </div>
+</div>
+
+<script>
+// ══ EXERCISE DATABASE ══
+const EXDB = {
+  복근:[
+    {name:'플랭크',target:'코어 전체',unit:'sec',
+     steps:['팔꿈치를 어깨 너비로 벌려 바닥에 댄다','발끝으로 몸을 들어 일직선을 만든다','배꼽을 당기며 엉덩이가 올라가거나 처지지 않게 유지한다','시선은 바닥을 향한다'],
+     tip:'<strong>핵심:</strong> 허리가 꺼지는 순간 효과가 사라져요. 거울로 확인하며 하세요.'},
+    {name:'러시안 트위스트',target:'복사근·옆구리',unit:'rep',
+     steps:['바닥에 앉아 무릎을 45도 굽힌다','상체를 약간 뒤로 기울여 V자를 만든다','양손을 모으고 좌우로 교차해 비튼다','끝까지 비틀어 옆구리 수축을 느낀다'],
+     tip:'<strong>핵심:</strong> 발을 들면 난이도가 올라가요.'},
+    {name:'리버스 크런치',target:'하복부',unit:'rep',
+     steps:['등을 바닥에 대고 손은 옆에 둔다','무릎을 90도로 굽혀 들어 올린다','숨을 내쉬며 엉덩이를 살짝 들어 올린다','천천히 내려놓으며 하복부 수축 유지'],
+     tip:'<strong>핵심:</strong> 반동 없이 복근 힘으로만 들어 올리세요.'},
+    {name:'크런치',target:'상복부',unit:'rep',
+     steps:['등을 바닥에 대고 무릎을 굽혀 세운다','손을 귀 옆에 가볍게 댄다','숨을 내쉬며 어깨만 들어 올려 복부를 수축한다','2초 유지 후 천천히 내려온다'],
+     tip:'<strong>핵심:</strong> 목으로 당기지 말고 시선을 천장에 고정하세요.'},
+    {name:'바이시클 킥',target:'복근 전체',unit:'rep',
+     steps:['등을 바닥에 대고 손을 귀 옆에 댄다','한쪽 무릎을 가슴 쪽으로 당기며 반대쪽 팔꿈치와 교차한다','자전거 페달을 밟듯 좌우 교차한다','허리를 바닥에 밀착시킨다'],
+     tip:'<strong>핵심:</strong> 빠르기보다 천천히 수축감을 느끼며 하세요.'},
+    {name:'더블 레그 리프트',target:'하복부·코어',unit:'rep',
+     steps:['등을 바닥에 대고 두 다리를 쭉 펴서 든다','손은 엉덩이 아래에 살짝 넣어 허리 보호','숨을 내쉬며 다리를 내렸다가 올린다','허리가 뜨지 않도록 복근에 힘을 준다'],
+     tip:'<strong>핵심:</strong> 허리가 아프면 다리를 덜 내리세요.'},
+  ],
+  하체:[
+    {name:'브릿지 킥',target:'둔근·허벅지 뒤쪽',unit:'rep',
+     steps:['등을 대고 누워 무릎을 굽혀 발을 엉덩이 너비로 놓는다','엉덩이를 천장으로 들어 올려 브릿지 자세를 만든다','한쪽 다리를 펴서 앞으로 차 올린다','천천히 내리고 반대쪽 반복'],
+     tip:'<strong>핵심:</strong> 엉덩이를 수축한 상태에서 킥하면 효과 두 배.'},
+    {name:'덩키 킥',target:'둔근 집중',unit:'rep',
+     steps:['네발 기기 자세, 손목은 어깨 아래·무릎은 골반 아래','한쪽 다리를 90도로 굽힌 채 천장으로 든다','허리가 아닌 엉덩이 힘으로 올린다','정점에서 1초 수축 후 내려온다'],
+     tip:'<strong>핵심:</strong> 허리가 꺾이지 않도록 코어를 잡아주세요.'},
+    {name:'런지',target:'허벅지·둔근',unit:'rep',
+     steps:['발을 모으고 똑바로 선다','한 발을 앞으로 크게 내딛는다','뒷무릎이 바닥에 닿기 직전까지 내려간다','앞발로 밀어 제자리로 돌아온다'],
+     tip:'<strong>핵심:</strong> 앞 무릎이 발끝 앞으로 나오지 않게 하세요.'},
+    {name:'점핑 잭',target:'전신 유산소',unit:'rep',
+     steps:['차렷 자세로 선다','점프하며 발을 어깨 너비로 벌리고 손을 머리 위로 올린다','다시 점프하며 처음 자세로 돌아온다','리듬감 있게 반복한다'],
+     tip:'<strong>핵심:</strong> 무릎을 살짝 구부린 채 착지해 관절을 보호하세요.'},
+    {name:'스쿼트',target:'허벅지·둔근·코어',unit:'rep',
+     steps:['발을 어깨 너비로 벌리고 발끝을 약간 바깥으로 향한다','가슴을 펴고 시선을 정면에 고정한다','무릎을 발끝 방향으로 굽히며 엉덩이를 뒤로 빼며 내려간다','허벅지가 바닥과 평행이 될 때까지 내리고 올라온다'],
+     tip:'<strong>핵심:</strong> 뒤꿈치가 들리면 발 너비를 더 넓혀보세요.'},
+    {name:'사이드 런지',target:'내전근·외전근',unit:'rep',
+     steps:['발을 어깨보다 넓게 벌리고 선다','한쪽으로 무게를 이동하며 무릎을 굽힌다','반대쪽 다리는 쭉 펴준다','양 발을 바닥에 붙인 채 좌우 교차'],
+     tip:'<strong>핵심:</strong> 허리가 아닌 고관절 기점으로 움직이세요.'},
+  ],
+  상체:[
+    {name:'푸쉬업',target:'가슴·삼두·어깨',unit:'rep',
+     steps:['손을 어깨보다 약간 넓게 짚고 엎드린다','몸이 일직선이 되도록 코어를 조인다','팔꿈치가 45도 방향이 되도록 구부리며 내려간다','가슴이 바닥에 닿기 직전 밀어 올린다'],
+     tip:'<strong>핵심:</strong> 힘들면 무릎 푸쉬업부터 시작하세요.'},
+    {name:'숄더 탭',target:'어깨·코어 안정성',unit:'rep',
+     steps:['푸쉬업 자세에서 팔을 완전히 편다','한 손으로 반대쪽 어깨를 터치한다','골반이 흔들리지 않게 코어를 단단히 유지한다','좌우 교차 반복'],
+     tip:'<strong>핵심:</strong> 발을 더 넓게 벌리면 흔들림을 줄일 수 있어요.'},
+  ],
+};
+
+const CARDIO_DB = [
+  {name:'런닝머신', target:'유산소·하체',
+   steps:['안전 클립을 벨트에 연결한다','처음 3분은 빠른 걷기 속도로 몸을 예열한다','인터벌 구간에 맞춰 속도를 올린다','쿨다운 구간에 속도를 낮춰 마무리한다'],
+   tip:'<strong>핵심:</strong> 착지할 때 발뒤꿈치가 아닌 발 중앙부로 착지하세요.', isRunning:true},
+  {name:'천국의 계단',target:'유산소·하체·둔근',
+   steps:['계단 중앙에 발 전체를 올려놓는다','속도는 낮게 설정하고 경사를 높여 강도를 조절한다','손잡이는 균형을 잡는 용도로만 살짝 잡는다','발끝으로 밀어 올리며 둔근 수축을 의식한다'],
+   tip:'<strong>핵심:</strong> 손잡이를 꽉 잡으면 운동 효과가 크게 줄어요.'},
+  {name:'로잉머신',target:'등·팔·유산소',
+   steps:['발을 스트랩에 고정하고 무릎을 굽혀 앉는다','등을 곧게 펴고 손잡이를 잡는다','다리로 밀며 동시에 팔을 뒤로 당긴다','천천히 원위치로 돌아와 반복한다'],
+   tip:'<strong>핵심:</strong> 다리가 60%, 팔이 40% 힘을 써야 올바른 자세예요.'},
+  {name:'실내 자전거',target:'유산소·하체',
+   steps:['안장 높이를 무릎이 약간 굽힐 정도로 조절한다','처음 5분은 낮은 저항으로 워밍업한다','인터벌 구간에 저항을 올리거나 속도를 높인다','상체는 긴장을 풀고 자연스럽게 유지한다'],
+   tip:'<strong>핵심:</strong> 발볼로 페달을 밟으면 장딴지 피로를 줄일 수 있어요.'},
+  {name:'일립티컬',target:'유산소·전신 저충격',
+   steps:['손잡이를 자연스럽게 잡고 올라선다','페달을 뒤쪽으로 미는 느낌으로 움직인다','팔과 다리를 교차하며 전신 협응을 유지한다','저항과 경사를 조절해 강도를 맞춘다'],
+   tip:'<strong>핵심:</strong> 발이 페달에서 떨어지지 않도록 항상 접촉을 유지하세요.'},
+];
+
+// ══ STATE ══
+let profile = {};
+let goal = '';
+let selectedParts = new Set();
+let minutes = 30;
+let intensity = '보통';
+let checkedIds = new Set();
+let lowBMI = false;
+
+// ══ SCREEN HELPER ══
+function show(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// ══ PROFILE ══
+let selectedGender = '';
+function setGender(btn){
+  document.querySelectorAll('.gender-btn').forEach(b=>b.classList.remove('sel'));
+  btn.classList.add('sel');
+  selectedGender = btn.dataset.g;
+}
+
+function showErr(msg){
+  const el = document.getElementById('form-err');
+  el.textContent = msg;
+  el.style.display = 'block';
+}
+
+function submitProfile(){
+  const name   = document.getElementById('f-name').value.trim();
+  const age    = parseInt(document.getElementById('f-age').value);
+  const height = parseFloat(document.getElementById('f-height').value);
+  const weight = parseFloat(document.getElementById('f-weight').value);
+
+  if(!name)             return showErr('이름을 입력해주세요.');
+  if(!selectedGender)   return showErr('성별을 선택해주세요.');
+  if(!age||age<10||age>99) return showErr('나이를 올바르게 입력해주세요.');
+  if(!height||height<100)  return showErr('키를 올바르게 입력해주세요.');
+  if(!weight||weight<20)   return showErr('체중을 올바르게 입력해주세요.');
+
+  document.getElementById('form-err').style.display='none';
+  profile = {name, age, height, weight, gender:selectedGender};
+
+  const diff = height - weight;
+  lowBMI = diff < 90;
+
+  if(lowBMI){
+    // show caution
+    const bmi = (weight / ((height/100)**2)).toFixed(1);
+    document.getElementById('c-title').textContent = '격한 운동은\n잠시 멈춰요';
+    document.getElementById('c-body').innerHTML =
+      `<strong>${name}</strong>님의 신체 정보를 분석한 결과, 키에서 체중을 뺀 수치가 <strong>${diff}</strong>로 기준(90) 미만이에요.<br><br>
+      지금 단계에서 과도한 운동은 부상이나 건강 이상으로 이어질 수 있어요. 처음에는 가볍게 시작하는 것이 더 효과적이에요.`;
+    document.getElementById('c-stats').innerHTML = `
+      <div class="cstat"><div class="cstat-num">${height}<span style="font-size:14px">cm</span></div><div class="cstat-label">키</div></div>
+      <div class="cstat"><div class="cstat-num">${weight}<span style="font-size:14px">kg</span></div><div class="cstat-label">체중</div></div>
+      <div class="cstat"><div class="cstat-num">${bmi}</div><div class="cstat-label">BMI</div></div>
+    `;
+    document.getElementById('c-note').innerHTML =
+      `<strong>권장 사항</strong><br>
+      - 운동 시간은 <strong>30분 이하</strong>로 설정하세요.<br>
+      - 강도는 <strong>가볍게</strong>로 시작하세요.<br>
+      - 충분한 영양 섭취와 함께 진행해 주세요.`;
+    show('s-caution');
+  } else {
+    showGoal();
+  }
+}
+
+function proceedFromCaution(){
+  showGoal();
+}
+
+function showGoal(){
+  const {name, height, weight} = profile;
+  const diff = height - weight;
+  document.getElementById('g-title').textContent =
+    `${profile.name}님,\n어떤 목표로 운동할 건가요?`;
+  document.getElementById('g-sub').textContent =
+    `키에서 체중을 뺀 수치가 ${diff}예요. 목표에 맞는 최적 루틴으로 설계해 드릴게요.`;
+  show('s-goal');
+}
+
+// ══ GOAL ══
+function setGoal(g, card){
+  goal = g;
+  show('s-setup');
+  // setup screen
+  document.getElementById('setup-goal-badge').textContent =
+    g==='strength' ? '근력 강화 모드' : '다이어트 모드';
+  document.getElementById('setup-name').textContent =
+    `${profile.name}님의 루틴을 설계합니다`;
+  document.getElementById('setup-desc').textContent =
+    g==='strength'
+      ? '근력 운동 위주로 구성하고, 경사 인터벌 유산소를 추가해 근육량을 키워요.'
+      : '유산소 중심에 근력 보조 운동을 더해 체지방을 효율적으로 태워요.';
+
+  // time default: lowBMI → 20min
+  if(lowBMI) setMinutes(20);
+
+  // pre-select parts based on goal
+  if(g==='diet'){
+    // default: cardio selected
+    const cardioCard = document.querySelector('[data-part="유산소"]');
+    if(cardioCard && !selectedParts.has('유산소')){
+      togglePart(cardioCard);
+    }
+  }
+}
+
+// ══ PART TOGGLE ══
+function togglePart(card){
+  const p = card.dataset.part;
+  selectedParts.has(p) ? selectedParts.delete(p) : selectedParts.add(p);
+  card.classList.toggle('sel', selectedParts.has(p));
+  document.getElementById('bbuild').disabled = selectedParts.size===0;
+}
+
+// ══ TIME ══
+const MIN_T=5, MAX_T=90, STEP_T=5;
+function setMinutes(v){
+  minutes = Math.max(MIN_T, Math.min(MAX_T, Math.round(v/STEP_T)*STEP_T));
+  document.getElementById('tval').textContent = minutes;
+  const pct = (minutes-MIN_T)/(MAX_T-MIN_T)*100;
+  document.getElementById('dfill').style.width = pct+'%';
+  document.getElementById('dknob').style.left  = pct+'%';
+  // warn if lowBMI and > 30
+  document.getElementById('time-warn').style.display =
+    (lowBMI && minutes>30) ? 'block':'none';
+}
+
+let hTimer=null;
+function holdStart(d){ setMinutes(minutes+d*STEP_T); hTimer=setInterval(()=>setMinutes(minutes+d*STEP_T),160); }
+function holdStop(){ clearInterval(hTimer); }
+
+// drag
+const dtrack=document.getElementById('dtrack');
+let dragging=false;
+function applyDrag(e){
+  const r=dtrack.getBoundingClientRect();
+  const cx=e.touches?e.touches[0].clientX:e.clientX;
+  const pct=Math.max(0,Math.min(1,(cx-r.left)/r.width));
+  setMinutes(MIN_T+pct*(MAX_T-MIN_T));
+}
+dtrack.addEventListener('mousedown',e=>{dragging=true;applyDrag(e);});
+dtrack.addEventListener('touchstart',e=>{dragging=true;applyDrag(e);},{passive:true});
+document.addEventListener('mousemove',e=>{if(dragging)applyDrag(e);});
+document.addEventListener('touchmove',e=>{if(dragging)applyDrag(e);},{passive:true});
+document.addEventListener('mouseup',()=>dragging=false);
+document.addEventListener('touchend',()=>dragging=false);
+setMinutes(30);
+
+// ══ INTENSITY ══
+function setIntensity(btn){
+  document.querySelectorAll('.int-btn').forEach(b=>b.classList.remove('sel'));
+  btn.classList.add('sel');
+  intensity = btn.dataset.v;
+}
+
+// ══ BUILD ROUTINE ══
+function buildRoutine(){
+  if(selectedParts.size===0) return;
+  checkedIds.clear();
+
+  const totalMin = minutes;
+  const warmupMin = Math.max(3, Math.round(totalMin*.12));
+  const coolMin   = Math.max(2, Math.round(totalMin*.08));
+  const restMin   = Math.round(totalMin*(intensity==='강하게'?.08:intensity==='보통'?.14:.18));
+  const workMin   = Math.max(2, totalMin-warmupMin-coolMin-restMin);
+
+  const cfg = {
+    '가볍게':{ sets:2, reps:10, secHold:20, restSec:45 },
+    '보통'  :{ sets:3, reps:15, secHold:30, restSec:30 },
+    '강하게':{ sets:4, reps:20, secHold:45, restSec:20 },
+  }[intensity];
+
+  // gather exercises
+  let strengthExs = [];
+  for(const p of selectedParts){
+    if(p!=='유산소' && EXDB[p]) strengthExs.push(...EXDB[p]);
+  }
+  strengthExs = strengthExs.sort(()=>Math.random()-.5);
+
+  const hasCardio = selectedParts.has('유산소');
+
+  // time split
+  const cardioMin  = hasCardio ? Math.round(workMin*(goal==='diet'?.55:.35)) : 0;
+  const strengthMin= workMin - cardioMin;
+
+  // how many strength exs fit
+  const timePerEx = cfg.sets*(cfg.secHold||cfg.reps*3)+cfg.sets*cfg.restSec;
+  const maxEx = strengthExs.length>0
+    ? Math.max(2,Math.min(strengthExs.length,Math.floor(strengthMin*60/Math.max(1,timePerEx))))
+    : 0;
+  const exercises = strengthExs.slice(0,maxEx);
+
+  // cardio selection
+  let cardioExs = [];
+  if(hasCardio){
+    const shuffled = [...CARDIO_DB].sort(()=>Math.random()-.5);
+    const count = goal==='diet' ? 2 : 1;
+    cardioExs = shuffled.slice(0,count);
+  }
+
+  // PT message
+  const msgMap = {
+    strength: n=>`<strong>${n}</strong>님, 오늘은 근력 강화 루틴으로 구성했어요. 근육을 자극하는 동안 천천히 수축을 느끼며 움직이세요. 세트 사이 휴식도 루틴의 일부입니다.`,
+    diet:     n=>`<strong>${n}</strong>님, 체지방을 태우는 루틴이에요. 유산소로 심박수를 올리고 근력으로 기초대사량을 높여요. 오늘도 끝까지 해봅시다.`,
+  };
+
+  document.getElementById('rt-title').textContent=`${profile.name}님의 오늘 루틴`;
+  document.getElementById('rt-tags').innerHTML=
+    `<span class="rt-tag">${totalMin}분</span>
+     <span class="rt-tag">${intensity}</span>
+     <span class="rt-tag">${goal==='strength'?'근력 강화':'다이어트'}</span>
+     <span class="rt-tag">${profile.gender}</span>`;
+  document.getElementById('rt-msg').innerHTML = msgMap[goal](profile.name);
+
+  let html='';
+
+  // Warmup
+  const wuItems=[{n:'제자리 걷기·스텝',d:'심박수를 서서히 올립니다'},{n:'목·어깨 스트레칭',d:'상부 근육을 풀어줍니다'},{n:'고관절 돌리기',d:'하체 운동 전 필수 준비 동작'}];
+  html+=`<div class="phase-block"><div class="phase-title">워밍업 · ${warmupMin}분</div>`;
+  wuItems.forEach((w,i)=>{
+    html+=`<div class="ex-card" style="animation-delay:${i*.05}s">
+      <button class="ex-check-btn" onclick="checkToggle(this,'wu${i}')">✓</button>
+      <div class="ex-body"><div class="ex-name-row"><span class="ex-name">${w.n}</span></div><div class="ex-sub">${w.d}</div></div>
+      <div class="ex-spec">${Math.round(warmupMin/3*60)}초</div>
+    </div>`;
+  });
+  html+='</div>';
+
+  // Strength
+  if(exercises.length>0){
+    html+=`<div class="phase-block"><div class="phase-title">근력 운동 · ${strengthMin}분</div>`;
+    exercises.forEach((ex,i)=>{
+      const spec = ex.unit==='sec'?`${cfg.secHold}초 × ${cfg.sets}세트`:`${cfg.reps}회 × ${cfg.sets}세트`;
+      html+=`<div class="ex-card" style="animation-delay:${(i+3)*.05}s">
+        <button class="ex-check-btn" onclick="checkToggle(this,'ex${i}')">✓</button>
+        <div class="ex-body">
+          <div class="ex-name-row">
+            <span class="ex-name">${ex.name}</span>
+            <button class="ex-info-btn" onclick="openPopup('${ex.name}')">?</button>
+          </div>
+          <div class="ex-sub">${ex.target}</div>
+        </div>
+        <div class="ex-spec">${spec}</div>
+      </div>`;
+      if(i<exercises.length-1){
+        html+=`<div class="rest-row"><div class="rest-line"></div><span>휴식 ${cfg.restSec}초</span><div class="rest-line"></div></div>`;
+      }
+    });
+    html+='</div>';
+  }
+
+  // Cardio
+  if(cardioExs.length>0){
+    html+=`<div class="phase-block"><div class="phase-title">유산소 · ${cardioMin}분</div>`;
+    cardioExs.forEach((ex,i)=>{
+      const minEach = Math.round(cardioMin/cardioExs.length);
+      let subHtml = '';
+      if(ex.isRunning){
+        const {gender, height, weight} = profile;
+        const isFemale = gender==='여성';
+        if(goal==='strength'){
+          subHtml=`<div class="cardio-table">
+            <div class="ct-row"><div class="ct-label">목표</div><div class="ct-val">경사 인터벌 ${minEach}분 연속 주행</div></div>
+            <div class="ct-row"><div class="ct-label">속도</div><div class="ct-val">${isFemale?'8 km/h':'8 km/h'} 일정 유지</div></div>
+            <div class="ct-row"><div class="ct-label">경사도</div><div class="ct-val">2분마다 2→4→6→8 단계 상승 후 반복</div></div>
+            <div class="ct-row"><div class="ct-label">효과</div><div class="ct-val">근력 강화 + 하체 지구력 향상</div></div>
+          </div>`;
+        } else {
+          const walkSpd = isFemale?'6~7 km/h':'7~8 km/h';
+          const runSpd  = isFemale?'10~11 km/h':'12~13 km/h';
+          subHtml=`<div class="cardio-table">
+            <div class="ct-row"><div class="ct-label">인터벌</div><div class="ct-val">3분 걷기 → 2분 달리기 반복</div></div>
+            <div class="ct-row"><div class="ct-label">걷기 속도</div><div class="ct-val">${walkSpd}</div></div>
+            <div class="ct-row"><div class="ct-label">달리기 속도</div><div class="ct-val">${runSpd}</div></div>
+            <div class="ct-row"><div class="ct-label">경사도</div><div class="ct-val">자율 조정 (0~3 권장)</div></div>
+            <div class="ct-row"><div class="ct-label">총 시간</div><div class="ct-val">${minEach}분</div></div>
+          </div>`;
+        }
+      } else {
+        subHtml=`<div class="ex-sub" style="margin-top:4px">${ex.target} · ${minEach}분</div>`;
+      }
+      html+=`<div class="ex-card" style="animation-delay:${(i+exercises.length+3)*.05}s; align-items:flex-start;">
+        <button class="ex-check-btn" onclick="checkToggle(this,'cd${i}')">✓</button>
+        <div class="ex-body">
+          <div class="ex-name-row">
+            <span class="ex-name">${ex.name}</span>
+            <button class="ex-info-btn" onclick="openCardioPopup('${ex.name}')">?</button>
+          </div>
+          ${subHtml}
+        </div>
+        <div class="ex-spec">${minEach}분</div>
+      </div>`;
+    });
+    html+='</div>';
+  }
+
+  // Cooldown
+  const cdItems=[{n:'전신 스트레칭',d:'운동한 근육을 늘려줍니다'},{n:'심호흡 & 이완',d:'심박수를 천천히 낮춥니다'}];
+  html+=`<div class="phase-block"><div class="phase-title">쿨다운 · ${coolMin}분</div>`;
+  cdItems.forEach((c,i)=>{
+    html+=`<div class="ex-card" style="animation-delay:${(i+exercises.length+cardioExs.length+3)*.05}s">
+      <button class="ex-check-btn" onclick="checkToggle(this,'cl${i}')">✓</button>
+      <div class="ex-body"><div class="ex-name-row"><span class="ex-name">${c.n}</span></div><div class="ex-sub">${c.d}</div></div>
+      <div class="ex-spec">${Math.round(coolMin/2*60)}초</div>
+    </div>`;
+  });
+  html+='</div>';
+
+  document.getElementById('routine-body').innerHTML=html;
+  updateProgress();
+
+  // Timeline
+  const tot=warmupMin+strengthMin+cardioMin+coolMin+restMin;
+  let tlHtml='', lgHtml='';
+  tlHtml+=`<div class="tl-seg tl-wu" style="flex:${warmupMin/tot*100}">웜업</div>`;
+  lgHtml+=`<div class="tl-li"><div class="tl-dot" style="background:#555"></div>워밍업</div>`;
+  if(exercises.length>0){
+    tlHtml+=`<div class="tl-seg tl-wk" style="flex:${strengthMin/tot*100}">근력</div>`;
+    lgHtml+=`<div class="tl-li"><div class="tl-dot" style="background:#000"></div>근력 운동</div>`;
+  }
+  if(cardioExs.length>0){
+    tlHtml+=`<div class="tl-seg tl-cardio" style="flex:${cardioMin/tot*100}">유산소</div>`;
+    lgHtml+=`<div class="tl-li"><div class="tl-dot" style="background:#333"></div>유산소</div>`;
+  }
+  tlHtml+=`<div class="tl-seg tl-cd" style="flex:${coolMin/tot*100}">쿨다운</div>`;
+  lgHtml+=`<div class="tl-li"><div class="tl-dot" style="background:#444"></div>쿨다운</div>`;
+  document.getElementById('tl-track').innerHTML=tlHtml;
+  document.getElementById('tl-legend').innerHTML=lgHtml;
+
+  show('s-routine');
+}
+
+// ══ CHECK ══
+function checkToggle(btn, id){
+  const card = btn.closest('.ex-card');
+  checkedIds.has(id) ? checkedIds.delete(id) : checkedIds.add(id);
+  card.classList.toggle('done', checkedIds.has(id));
+  updateProgress();
+}
+function updateProgress(){
+  const all = document.querySelectorAll('#routine-body .ex-card').length;
+  const done = checkedIds.size;
+  document.getElementById('prog-txt').textContent=`${done} / ${all}`;
+  document.getElementById('prog-fill').style.width=all>0?`${done/all*100}%`:'0%';
+}
+
+// ══ POPUP ══
+function openPopup(name){
+  let ex=null;
+  for(const arr of Object.values(EXDB)){ const f=arr.find(e=>e.name===name); if(f){ex=f;break;} }
+  if(!ex) return;
+  renderPopup(ex.name, ex.target, ex.steps, ex.tip);
+}
+function openCardioPopup(name){
+  const ex = CARDIO_DB.find(e=>e.name===name);
+  if(!ex) return;
+  renderPopup(ex.name, ex.target, ex.steps, ex.tip);
+}
+function renderPopup(name, target, steps, tip){
+  document.getElementById('p-name').textContent=name;
+  document.getElementById('p-target').textContent=target;
+  document.getElementById('p-steps').innerHTML=steps.map((s,i)=>
+    `<li><div class="step-num">${i+1}</div><span>${s}</span></li>`).join('');
+  document.getElementById('p-tip').innerHTML=tip;
+  document.getElementById('popup').classList.add('open');
+}
+function closePopup(e){
+  if(!e||e.target===document.getElementById('popup')||e.currentTarget.classList.contains('popup-close'))
+    document.getElementById('popup').classList.remove('open');
+}
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') document.getElementById('popup').classList.remove('open'); });
+
+function goBack(){ show('s-setup'); }
+</script>
+</body>
+</html>
